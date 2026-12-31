@@ -1,6 +1,6 @@
 # <img src="app/ui/icon.svg" width="36" alt=""> Ametist
 
-**Sesin billurlaşmış hâli.**
+**Kaydı bırakın, yazısını alın.**
 
 Ses ve video kayıtlarını yazıya döken Windows programı. Dersler, toplantılar, röportajlar, WhatsApp ve Telegram sesli mesajları… Kayıtlarınız bilgisayarınızdan çıkmaz.
 
