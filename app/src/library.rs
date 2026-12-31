@@ -137,10 +137,14 @@ impl Library {
         let _ = fs::remove_file(self.text(id));
     }
 
-    /// Changes a recording and returns the result; `None` if it was removed meanwhile.
-    pub fn update(&self, id: u64, change: impl FnOnce(&mut Recording)) -> Option<Recording> {
+    fn change_if(
+        &self,
+        id: u64,
+        fits: impl FnOnce(State) -> bool,
+        change: impl FnOnce(&mut Recording),
+    ) -> Option<Recording> {
         let mut inner = self.lock();
-        let recording = inner.recordings.iter_mut().find(|r| r.id == id)?;
+        let recording = inner.recordings.iter_mut().find(|r| r.id == id).filter(|r| fits(r.state))?;
         let before = recording.state;
         change(recording);
         let recording = recording.clone();
@@ -152,9 +156,22 @@ impl Library {
         Some(recording)
     }
 
+    /// Changes a recording and returns the result; `None` if it was removed meanwhile.
+    pub fn update(&self, id: u64, change: impl FnOnce(&mut Recording)) -> Option<Recording> {
+        self.change_if(id, |_| true, change)
+    }
+
+    /// The same for news from the engine: `None` also if the user has sent the
+    /// recording back to the queue.
+    pub fn progress(&self, id: u64, change: impl FnOnce(&mut Recording)) -> Option<Recording> {
+        self.change_if(id, |state| matches!(state, State::Working { .. }), change)
+    }
+
     pub fn start(&self, id: u64) -> Option<Recording> {
+        let started =
+            self.change_if(id, |state| state == State::Waiting, |r| r.state = State::Working { position: 0 })?;
         self.lock().unsaved = Some((id, Vec::new()));
-        self.update(id, |r| r.state = State::Working { position: 0 })
+        Some(started)
     }
 
     pub fn append(&self, id: u64, words: Vec<Word>) {
@@ -166,9 +183,15 @@ impl Library {
     }
 
     pub fn finish(&self, id: u64) -> Option<Recording> {
-        let words = self.lock().unsaved.take_if(|(unsaved, _)| *unsaved == id).map(|(_, words)| words)?;
+        let mut inner = self.lock();
+        let Inner { recordings, unsaved } = &mut *inner;
+        let recording =
+            recordings.iter_mut().find(|r| r.id == id).filter(|r| matches!(r.state, State::Working { .. }))?;
+        let (_, words) = unsaved.take_if(|(unsaved, _)| *unsaved == id)?;
         let _ = write_safely(&self.text(id), &serde_json::to_vec(&words).expect("plain data"));
-        self.update(id, |r| r.state = State::Done)
+        recording.state = State::Done;
+        self.save(recording);
+        Some(recording.clone())
     }
 
     pub fn words(&self, id: u64) -> Vec<Word> {

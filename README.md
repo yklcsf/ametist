@@ -8,7 +8,7 @@ Ses ve video kayıtlarını yazıya döken Windows programı. Dersler, toplantı
 
 ## Kurulum
 
-1. [Son sürümü indirin](https://github.com/yklcsf/ametist/releases/latest): `ametist-27.1-setup.exe`
+1. [Son sürümü indirin](https://github.com/yklcsf/ametist/releases/latest): `ametist-27.1.1-setup.exe`
 2. Dosyayı açın ve kurun. Yönetici izni gerekmez.
 3. İlk açılışta **İndir** düğmesine basın. Konuşmayı tanıyan dosya (874 MB) bir kez iner; sonrasında internet gerekmez.
 

@@ -141,11 +141,12 @@ fn save(app: AppHandle, id: u64, format: Format) {
 /// Transcribes a recording again, in the given language if there is one.
 #[tauri::command]
 fn again(app: AppHandle, id: u64, language: Option<String>) {
-    let changed = app.state::<Library>().update(id, |r| {
-        r.chosen_language = language;
-        r.state = library::State::Waiting;
+    let changed = app.state::<Active>().interrupt(id, || {
+        app.state::<Library>().update(id, |r| {
+            r.chosen_language = language;
+            r.state = library::State::Waiting;
+        })
     });
-    app.state::<Active>().stop(id);
     worker::show(&app, changed);
 }
 
@@ -156,8 +157,7 @@ fn rename(app: AppHandle, id: u64, title: String) {
 
 #[tauri::command]
 fn remove(app: AppHandle, id: u64) {
-    app.state::<Library>().remove(id);
-    app.state::<Active>().stop(id);
+    app.state::<Active>().interrupt(id, || app.state::<Library>().remove(id));
 }
 
 #[tauri::command]

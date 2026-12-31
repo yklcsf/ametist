@@ -23,6 +23,7 @@
         "installerIcon": "icons/icon.ico",
         "uninstallerIcon": "icons/icon.ico",
         "sidebarImage": "icons/setup.bmp",
+        "installerHooks": "setup/hooks.nsh",
         "languages": ["Turkish"],
         "customLanguageFiles": { "Turkish": "setup/turkish.nsh" }
       }

@@ -91,7 +91,15 @@ impl Model {
         self.status() == Status::Ready
     }
 
-    /// The engine could not read the file.
+    /// Reads the whole file, which takes a few seconds. One that cannot be read
+    /// just now is not called damaged, because that would mean downloading it again.
+    pub fn is_damaged(&self) -> bool {
+        match digest(&self.path()) {
+            Ok(digest) => digest != SHA256,
+            Err(error) => error.kind() == io::ErrorKind::NotFound,
+        }
+    }
+
     pub fn discard(&self) {
         let _ = fs::remove_file(self.path());
         *self.status.lock().unwrap() = Status::Missing;

@@ -46,7 +46,7 @@ pub enum Failure {
     Unsupported,
     /// A video without sound.
     Silent,
-    /// The model file is missing or damaged.
+    /// The model could not be opened, with or without the graphics card.
     Model,
     Engine,
 }
