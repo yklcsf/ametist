@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Ametist</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body data-view="welcome">
+
+<svg hidden>
+  <symbol id="i-add" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 20 20"><path d="M3 6.5h7M15 6.5h2M3 13.5h2M10 13.5h7"/><circle cx="12.5" cy="6.5" r="2.25"/><circle cx="7.5" cy="13.5" r="2.25"/></symbol>
+  <symbol id="i-search" viewBox="0 0 20 20"><circle cx="9" cy="9" r="5"/><path d="m13 13 3.5 3.5"/></symbol>
+  <symbol id="i-more" viewBox="0 0 20 20"><path d="M5 10h.01M10 10h.01M15 10h.01" stroke-width="2.2"/></symbol>
+  <symbol id="i-down" viewBox="0 0 20 20"><path d="m6 8 4 4 4-4"/></symbol>
+  <symbol id="i-up" viewBox="0 0 20 20"><path d="m6 12 4-4 4 4"/></symbol>
+  <symbol id="i-close" viewBox="0 0 20 20"><path d="m5.5 5.5 9 9M14.5 5.5l-9 9"/></symbol>
+  <symbol id="i-play" viewBox="0 0 20 20"><path d="M7 4.8v10.4l8.2-5.2z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 20 20"><path d="M7.5 5v10M12.5 5v10" stroke-width="2.4"/></symbol>
+</svg>
+
+<aside>
+  <button id="add" type="button" title="Ctrl+O"><svg><use href="#i-add"/></svg>Kayıt ekle</button>
+  <nav id="list" aria-label="Kayıtlar"></nav>
+  <div class="foot">
+    <button id="update" class="quiet" type="button" hidden></button>
+    <button id="open-settings" class="quiet" type="button"><svg><use href="#i-settings"/></svg>Ayarlar</button>
+  </div>
+</aside>
+
+<main>
+  <section id="welcome">
+    <img src="icon.svg" alt="" width="72" height="72">
+    <h1>Kaydı bırakın, yazısını alın</h1>
+    <p>Ders, toplantı, röportaj, sesli mesaj… Dosyayı pencereye sürükleyin.</p>
+    <button id="choose" class="primary" type="button">Dosya seç</button>
+    <p class="small">Kayıtlarınız bu bilgisayardan çıkmaz.</p>
+  </section>
+
+  <article id="recording">
+    <header>
+      <div class="name">
+        <h1 id="title"></h1>
+        <input id="rename" type="text" aria-label="Kaydın adı" maxlength="120" hidden>
+        <p id="meta"></p>
+      </div>
+      <div class="actions" id="actions">
+        <button id="open-find" class="icon" type="button" aria-label="Metinde ara" title="Metinde ara (Ctrl+F)"><svg><use href="#i-search"/></svg></button>
+        <button id="copy" class="primary" type="button">Kopyala</button>
+        <button id="save" type="button" popovertarget="save-menu" aria-haspopup="menu">Kaydet<svg><use href="#i-down"/></svg></button>
+        <div id="save-menu" class="menu" popover role="menu" aria-labelledby="save">
+          <button type="button" role="menuitem" data-format="text">Düz metin</button>
+          <button type="button" role="menuitem" data-format="timed_text">Dakikaları gösteren metin</button>
+          <button type="button" role="menuitem" data-format="subtitles">Altyazı</button>
+        </div>
+      </div>
+      <button id="more" class="icon" type="button" popovertarget="more-menu" aria-haspopup="menu" aria-label="Diğer işlemler" title="Diğer işlemler"><svg><use href="#i-more"/></svg></button>
+      <div id="more-menu" class="menu" popover role="menu" aria-labelledby="more">
+        <button type="button" role="menuitem" data-do="rename">Adını değiştir</button>
+        <button type="button" role="menuitem" data-do="again">Yeniden yazıya dök…</button>
+        <button type="button" role="menuitem" data-do="reveal">Klasörde göster</button>
+        <button type="button" role="menuitem" data-do="remove">Kaldır…</button>
+      </div>
+    </header>
+
+    <form id="find" role="search" hidden>
+      <input id="find-text" type="text" aria-label="Aranacak sözcük" placeholder="Metinde ara" autocomplete="off" spellcheck="false">
+      <output id="find-count"></output>
+      <button id="find-previous" class="icon" type="button" aria-label="Önceki" title="Önceki (Shift+Enter)"><svg><use href="#i-up"/></svg></button>
+      <button id="find-next" class="icon" type="submit" aria-label="Sonraki" title="Sonraki (Enter)"><svg><use href="#i-down"/></svg></button>
+      <button id="find-close" class="icon" type="button" aria-label="Aramayı kapat" title="Kapat (Esc)"><svg><use href="#i-close"/></svg></button>
+    </form>
+
+    <progress id="progress" aria-label="İlerleme" max="1"></progress>
+
+    <div id="page" tabindex="-1">
+      <div id="text"></div>
+      <div id="message">
+        <h2></h2>
+        <p></p>
+        <button type="button"></button>
+      </div>
+    </div>
+
+    <footer id="player">
+      <button id="play" class="icon" type="button" aria-label="Oynat"><svg><use href="#i-play"/></svg></button>
+      <span id="time">0:00</span>
+      <input id="seek" type="range" min="0" max="1" step="any" value="0" aria-label="Kayıttaki yer">
+      <span id="length"></span>
+      <button id="speed" class="quiet" type="button" popovertarget="speed-menu" aria-haspopup="menu" title="Oynatma hızı">1×</button>
+      <div id="speed-menu" class="menu" popover role="menu" aria-label="Oynatma hızı"></div>
+    </footer>
+  </article>
+
+  <section id="model" aria-live="polite">
+    <div>
+      <strong></strong>
+      <p></p>
+      <progress max="1" hidden></progress>
+    </div>
+    <button type="button"></button>
+  </section>
+</main>
+
+<div id="drop" hidden><p>Buraya bırakın</p></div>
+<div id="notice" popover="manual" role="status"></div>
+
+<dialog id="settings" aria-labelledby="settings-title" closedby="any">
+  <form method="dialog">
+    <h2 id="settings-title" tabindex="-1" autofocus>Ayarlar</h2>
+    <label class="field">
+      <span>Konuşma dili</span>
+      <select id="language"></select>
+      <small>Otomatik seçiliyken her kaydın dili kendiliğinden bulunur.</small>
+    </label>
+    <label class="field">
+      <span>Özel adlar ve terimler</span>
+      <textarea id="names" rows="3" maxlength="600" spellcheck="false" placeholder="Orhun, Bilge Kağan, Tonyukuk"></textarea>
+      <small>Kayıtlarınızda sık geçenleri yazın, metinde daha doğru çıksınlar.</small>
+    </label>
+    <label class="field switch">
+      <span>Metni kaydın yanına da kaydet</span>
+      <input id="save-beside" type="checkbox" role="switch">
+      <small>Ses dosyasının bulunduğu klasöre bir metin dosyası eklenir.</small>
+    </label>
+    <div class="buttons">
+      <span id="version"></span>
+      <button class="primary" value="close">Tamam</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="again" aria-labelledby="again-title" closedby="any">
+  <form method="dialog">
+    <h2 id="again-title">Yeniden yazıya dök</h2>
+    <label class="field">
+      <span>Kayıttaki dil</span>
+      <select id="again-language"></select>
+      <small>Şimdiki metnin yerini yenisi alır.</small>
+    </label>
+    <div class="buttons">
+      <button value="">Vazgeç</button>
+      <button class="primary" value="yes">Başlat</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="remove" aria-labelledby="remove-title" closedby="any">
+  <form method="dialog">
+    <h2 id="remove-title">Bu kayıt kaldırılsın mı?</h2>
+    <p>Metni silinir. Ses dosyanız yerinde kalır.</p>
+    <div class="buttons">
+      <button value="" autofocus>Vazgeç</button>
+      <button class="danger" value="yes">Kaldır</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

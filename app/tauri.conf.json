@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Ametist",
+  "identifier": "ametist.desktop",
+  "build": { "frontendDist": "ui" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src http://recording.localhost; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.ico"],
+    "publisher": "yklcsf",
+    "copyright": "yklcsf",
+    "shortDescription": "Ses kayıtlarını yazıya döker",
+    "resources": { "../target/engine/": "engine/", "../LICENSE": "LICENSE.txt", "../THIRD-PARTY-NOTICES.md": "THIRD-PARTY-NOTICES.md" },
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "sidebarImage": "icons/setup.bmp",
+        "languages": ["Turkish"],
+        "customLanguageFiles": { "Turkish": "setup/turkish.nsh" }
+      }
+    }
+  }
+}
